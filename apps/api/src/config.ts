@@ -68,6 +68,7 @@ const envSchema = z.object({
   SCHEDULER_ENABLED: bool(true),
   RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
   RATE_LIMIT_FAUCET_PER_HOUR: z.coerce.number().int().min(1).default(10),
+  RATE_LIMIT_TX_PER_MINUTE: z.coerce.number().int().min(1).default(30),
 });
 
 /** `.data/chain.json`, written by `scripts/chain-setup.ts`. */
@@ -127,7 +128,7 @@ export interface Config {
   faucetAmountUsd: number;
   schedulerIntervalMs: number;
   schedulerEnabled: boolean;
-  rateLimits: { authPerMinute: number; faucetPerHour: number };
+  rateLimits: { authPerMinute: number; faucetPerHour: number; txPerMinute: number };
 }
 
 const NETWORK_DEFAULTS = {
@@ -233,6 +234,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
     rateLimits: {
       authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,
       faucetPerHour: env.RATE_LIMIT_FAUCET_PER_HOUR,
+      txPerMinute: env.RATE_LIMIT_TX_PER_MINUTE,
     },
   };
 }

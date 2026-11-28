@@ -29,6 +29,30 @@ describe('SEP-10 sign-in', () => {
     expect(ctx.admin.user.role).toBe('admin');
   });
 
+  it('drops the admin role as soon as the address leaves ADMIN_ADDRESSES', async () => {
+    ctx = await setup();
+    // A restart with an empty ADMIN_ADDRESSES: the old admin token now belongs to a user.
+    const config = loadConfig({ NODE_ENV: 'test', DATA_DIR: ctx.dataDir, CHAIN: 'fake' });
+    const clock = new ManualClock(ctx.clock.now());
+    const restarted = await buildApp({
+      config,
+      db: ctx.database.db,
+      chain: new FakeGateway({ clock }),
+      clock,
+    });
+    try {
+      const me = await ok(meSchema, call(restarted, 'GET', '/v1/me', { token: ctx.admin.token }));
+      expect(me.role).toBe('user');
+      await fails(
+        call(restarted, 'GET', '/v1/admin/tournaments/1/entries', { token: ctx.admin.token }),
+        403,
+        'forbidden',
+      );
+    } finally {
+      await restarted.close();
+    }
+  });
+
   it('refuses a challenge signed by another key', async () => {
     ctx = await setup();
     const keypair = Keypair.random();

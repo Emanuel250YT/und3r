@@ -96,7 +96,11 @@ export class AuthService {
         currentDate: this.clock.now(),
       });
       if (typeof payload.sub !== 'string') return null;
-      return await findUserById(this.db, payload.sub);
+      const user = await findUserById(this.db, payload.sub);
+      // ADMIN_ADDRESSES is the source of truth: a removed admin loses the role on the next request.
+      const role = this.roleOf(user?.address ?? '');
+      if (!user || user.role === role) return user;
+      return await updateUser(this.db, user.id, { role });
     } catch {
       return null;
     }
@@ -112,8 +116,12 @@ export class AuthService {
       .sign(this.settings.jwtSecret);
   }
 
+  private roleOf(address: string): UserRow['role'] {
+    return this.admins.has(address) ? 'admin' : 'user';
+  }
+
   private async upsertUser(address: string): Promise<UserRow> {
-    const role = this.admins.has(address) ? 'admin' : 'user';
+    const role = this.roleOf(address);
     const existing = await findUserByAddress(this.db, address);
     if (existing) {
       return existing.role === role ? existing : updateUser(this.db, existing.id, { role });

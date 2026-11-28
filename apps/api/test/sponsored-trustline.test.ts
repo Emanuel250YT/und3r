@@ -9,7 +9,7 @@ import {
 } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
 import { parseSignedTx } from '@/chain/signed-tx';
-import { describeResult } from '@/chain/stellar-gateway';
+import { describeResult, sponsoredFeeCeiling } from '@/chain/stellar-gateway';
 
 const PASSPHRASE = Networks.TESTNET;
 const user = Keypair.random();
@@ -81,5 +81,16 @@ describe('describeResult', () => {
 
   it('is empty for nothing', () => {
     expect(describeResult(undefined)).toBe('');
+  });
+});
+
+describe('sponsored fee ceiling', () => {
+  it('covers what the API prepares and refuses inflated bids', () => {
+    // a sponsored trustline: three classic operations at the base fee
+    expect(sponsoredFeeCeiling(3, null)).toBeGreaterThanOrEqual(300n);
+    expect(1_000_000n > sponsoredFeeCeiling(3, null)).toBe(true);
+    // a pool call simulated at 785,000 stroops of resources, prepared at 785,100
+    expect(sponsoredFeeCeiling(1, 785_000n)).toBeGreaterThanOrEqual(785_100n);
+    expect(100_000_000n > sponsoredFeeCeiling(1, 785_000n)).toBe(true);
   });
 });

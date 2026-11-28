@@ -47,6 +47,15 @@ function isSponsorshipBracket(op: Transaction['operations'][number]): boolean {
 }
 
 /**
+ * The most a user transaction may bid when the sponsor pays its fee: ten times the base fee per
+ * operation, plus twice the resource fee its simulation needs (contract calls). The API prepares
+ * transactions well under it; a higher bid would let anyone spend the sponsor's XLM.
+ */
+export function sponsoredFeeCeiling(operations: number, minResourceFee: bigint | null): bigint {
+  return BigInt(BASE_FEE) * 10n * BigInt(operations) + (minResourceFee ?? 0n) * 2n;
+}
+
+/**
  * The result codes of a failed transaction, readable: `change_trust: low_reserve`,
  * `tx_bad_seq`... (stellar-sdk 17's XDR objects serialise to plain JSON).
  */
@@ -241,6 +250,7 @@ export class StellarGateway implements ChainGateway {
       .map((op) => this.allowedCall(op));
     let envelope: Transaction | FeeBumpTransaction = tx;
     if (this.sponsor) {
+      await this.checkSponsoredFee(tx);
       const baseFee = BigInt(tx.fee) / BigInt(tx.operations.length);
       envelope = TransactionBuilder.buildFeeBumpTransaction(
         this.sponsor,
@@ -252,6 +262,27 @@ export class StellarGateway implements ChainGateway {
     }
     const hash = await this.send(envelope);
     return { hash, calls };
+  }
+
+  /** Refuses a fee the sponsor would overpay (see `sponsoredFeeCeiling`). */
+  private async checkSponsoredFee(tx: Transaction): Promise<void> {
+    let minResourceFee: bigint | null = null;
+    if (tx.operations.some((op) => op.type === 'invokeHostFunction')) {
+      let simulation: rpc.Api.SimulateTransactionResponse;
+      try {
+        simulation = await this.server.simulateTransaction(tx);
+      } catch (err) {
+        throw this.toDomain(err, 'simulation failed');
+      }
+      if (!rpc.Api.isSimulationSuccess(simulation)) {
+        throw conflict('the transaction fails in simulation');
+      }
+      minResourceFee = BigInt(simulation.minResourceFee);
+    }
+    const ceiling = sponsoredFeeCeiling(tx.operations.length, minResourceFee);
+    if (BigInt(tx.fee) > ceiling) {
+      throw forbidden(`the fee is above what this transaction needs (at most ${ceiling} stroops)`);
+    }
   }
 
   /** Checks one operation of a user transaction and says what it does. */

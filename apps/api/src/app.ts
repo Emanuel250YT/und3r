@@ -114,7 +114,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       ballotRoutes(v1, services);
       claimRoutes(v1, services);
       userRoutes(v1, services);
-      walletRoutes(v1, services, config.rateLimits.faucetPerHour);
+      walletRoutes(v1, services, config.rateLimits);
       adminRoutes(v1, services);
       templateRoutes(v1, services);
     },

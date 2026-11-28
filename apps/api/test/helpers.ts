@@ -65,6 +65,7 @@ export async function setup(options: SetupOptions = {}): Promise<TestContext> {
     ADMIN_ADDRESSES: adminKeypair.publicKey(),
     RATE_LIMIT_AUTH_PER_MINUTE: '100000',
     RATE_LIMIT_FAUCET_PER_HOUR: '100000',
+    RATE_LIMIT_TX_PER_MINUTE: '100000',
     ...options.env,
   });
   const database = await openDatabase();
