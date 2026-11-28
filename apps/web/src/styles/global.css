@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+/*
+ * und3r, cartoon edition: the logo's navy and sky blue, white panels with
+ * thick navy outlines and flat offset shadows (like stickers on paper), pastel
+ * category fills, rounded hand-drawn type (Fredoka for display, Nunito for
+ * text). Mint is reserved for the actions that matter: vote yes, enter, claim.
+ */
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fredoka Variable', 'Nunito Variable', ui-rounded, sans-serif;
+
+  --color-ink: #08213f;
+  --color-slate: #4c6385;
+  --color-haze: #8a9dba;
+  --color-mist: #eef5fc;
+  --color-line: #d3e1f0;
+  --color-paper: #f3f9ff;
+  --color-iris: #1a9bd3;
+  --color-iris-deep: #0d77ad;
+  --color-iris-soft: #dcf1fc;
+  --color-mint: #3ddc97;
+  --color-aqua: #1fc2e0;
+  --color-dock: #08213f;
+  --color-rose: #ff5a7e;
+  --color-rose-soft: #ffe1e9;
+  --color-gold: #ffc53d;
+  --color-ok: #12a067;
+
+  --color-pastel-lavender: #e7e2ff;
+  --color-pastel-mint: #d6f8e8;
+  --color-pastel-sky: #d8efff;
+  --color-pastel-peach: #ffe4d4;
+  --color-pastel-rose: #ffdde8;
+  --color-pastel-lemon: #fff1bd;
+
+  --radius-panel: 1.75rem;
+  --radius-card: 1.375rem;
+  --radius-tile: 1rem;
+
+  /* flat offset shadows, cartoon style */
+  --shadow-soft: 4px 4px 0 0 var(--color-ink);
+  --shadow-lift: 7px 7px 0 0 var(--color-ink);
+  --shadow-press: 1px 1px 0 0 var(--color-ink);
+  --shadow-dock: 0 6px 0 0 var(--color-iris-deep);
+
+  --animate-pop: pop 380ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  --animate-wiggle: wiggle 600ms ease-in-out;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    min-height: 100dvh;
+    /* dotted sketchbook paper */
+    background-image:
+      radial-gradient(rgb(8 33 63 / 0.09) 1.3px, transparent 1.6px),
+      linear-gradient(180deg, #e4f3ff 0%, #f3f9ff 340px);
+    background-size:
+      22px 22px,
+      100% 100%;
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.005em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-iris);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  /* our search fields draw their own clear button */
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+@layer components {
+  /* a white sheet with an inked outline and a flat shadow */
+  .panel {
+    @apply rounded-(--radius-panel) border-[2.5px] border-ink bg-white shadow-(--shadow-soft);
+  }
+  .outline-ink {
+    @apply border-[2.5px] border-ink;
+  }
+  /* the brand's night panel (sidebar, balance card) */
+  .night {
+    background-color: var(--color-ink);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1.2px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+  .gradient-go {
+    background-color: var(--color-mint);
+  }
+  .text-gradient-go {
+    color: #0b9a63;
+  }
+  /* sunburst rays, as on the reference's "newest" card */
+  .rays {
+    background-image: repeating-conic-gradient(
+      from 0deg at 85% 110%,
+      rgb(255 255 255 / 0.6) 0deg 7deg,
+      transparent 7deg 16deg
+    );
+  }
+  .field {
+    @apply w-full rounded-(--radius-tile) border-[2.5px] border-ink bg-white px-4 py-3 text-[15px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-haze focus:shadow-[3px_3px_0_0_var(--color-iris)];
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-bold text-slate;
+  }
+  .scroll-x {
+    @apply flex gap-3 overflow-x-auto pt-1 pb-2;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+  /* cards that lift on hover and sink when pressed */
+  .press {
+    @apply transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-(--shadow-lift) active:translate-x-[3px] active:translate-y-[3px] active:shadow-(--shadow-press);
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.35) 0 6px,
+      transparent 6px 12px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

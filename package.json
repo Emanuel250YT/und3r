@@ -1,0 +1,37 @@
+{
+  "name": "und3r",
+  "private": true,
+  "description": "und3r: creative tournaments (art, drawing, dance, music videos) with prize pools on Stellar",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @und3r/core -w @und3r/contracts && npm run build -w @und3r/api -w @und3r/web --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
+    "lint": "npm run lint --workspaces --if-present && eslint scripts",
+    "format": "prettier --write .",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w @und3r/api\" \"npm run dev -w @und3r/web\"",
+    "demo": "tsx --tsconfig scripts/tsconfig.json scripts/demo/main.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.6",
+    "concurrently": "10.0.7",
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "tsc-alias": "1.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.2"
+  }
+}

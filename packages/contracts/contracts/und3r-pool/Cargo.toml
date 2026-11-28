@@ -1,0 +1,17 @@
+[package]
+name = "und3r-pool"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+description = "und3r pool: entry fees, platform fee, Merkle payouts and refunds of creative tournaments"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

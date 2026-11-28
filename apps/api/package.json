@@ -1,0 +1,41 @@
+{
+  "name": "@und3r/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "und3r HTTP API: wallet sign-in, tournaments, entries, uploads, voting, settlement and the on-chain pool",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env.local --clear-screen=false src/main.ts",
+    "start": "node dist/main.js",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test scripts --max-warnings=0 && prettier --check src test scripts",
+    "db:generate": "drizzle-kit generate",
+    "chain:setup": "tsx scripts/chain-setup.ts",
+    "seed": "tsx scripts/seed.ts",
+    "chain:upgrade": "tsx scripts/chain-upgrade.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@fastify/cors": "11.4.3",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@stellar/stellar-sdk": "17.4.0",
+    "@und3r/contracts": "0.1.0",
+    "@und3r/core": "0.1.0",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.8",
+    "jose": "6.2.18",
+    "pg": "8.23.1",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+target
+.data
+package-lock.json
+packages/contracts/src/pool.artifact.ts
+apps/api/drizzle
+apps/web/src/components/brand/logo-paths.ts
+scripts/demo/library.json
+docs/demo-credits.md

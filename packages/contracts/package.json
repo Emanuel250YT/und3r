@@ -1,0 +1,28 @@
+{
+  "name": "@und3r/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The und3r pool Soroban contract (Rust), its committed wasm and spec, call builders and the Merkle payout tree",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "compile": "node scripts/compile.ts && prettier --write src/pool.artifact.ts",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "test": "cargo test --locked && vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test scripts --max-warnings=0 && prettier --check src test scripts && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings",
+    "smoke": "node scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}

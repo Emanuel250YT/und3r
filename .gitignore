@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+target/
+.data/
+*.log
+.env
+.env.local
+.env.*.local
+apps/web/dev-dist/
+playwright-report/
+test-results/

@@ -1,0 +1,26 @@
+{
+  "name": "@und3r/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "und3r's rules (slots, entry fees, the 1% cap, the 10% platform fee), prize tables, vote scoring and the API's shared schemas",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test --max-warnings=0 && prettier --check src test"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
